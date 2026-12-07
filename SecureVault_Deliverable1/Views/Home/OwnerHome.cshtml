@@ -1,0 +1,60 @@
+﻿@model SecureVault_Deliverable1.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Owner Dashboard";
+}
+
+<div class="alert alert-info">@Model.WelcomeMessage</div>
+
+<h2>Create New Secure Snippet</h2>
+<div class="card p-3 mb-4 shadow-sm">
+    <form method="post" action="/Home/CreateSnippet">
+        <div class="mb-3">
+            <label class="form-label">Snippet Title</label>
+            <input type="text" name="Title" class="form-control" placeholder="e.g. DB Connection Script" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Code / Payload Content</label>
+            <textarea name="CodeContent" class="form-control" rows="5" placeholder="Paste your code here..." required></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Expiration Time</label>
+            <select name="ExpiryOption" class="form-select">
+                <option value="Burn on Read">Burn on Read (Single View)</option>
+                <option value="1 Hour">1 Hour</option>
+                <option value="24 Hours">24 Hours</option>
+                <option value="7 Days">7 Days</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success">Save & Generate Link</button>
+    </form>
+</div>
+
+<h3>My Saved Snippets</h3>
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Expiry</th>
+            <th>Created At</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.MySnippets)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.Title</td>
+                <td>@item.ExpiryOption</td>
+                <td>@item.CreatedAt.ToString("g")</td>
+                <td>
+                    <form method="post" action="/Home/DeleteSnippet">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

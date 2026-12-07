@@ -1,0 +1,10 @@
+﻿@model SecureVault_Deliverable1.Models.Snippet
+
+<div class="list-group-item mb-2 border rounded">
+    <div class="d-flex w-100 justify-content-between">
+        <h5 class="mb-1">@Model.Title</h5>
+        <small class="text-muted">Expiry: @Model.ExpiryOption</small>
+    </div>
+    <pre class="bg-light p-2 mt-2 border rounded"><code>@Model.CodeContent</code></pre>
+    <small class="text-muted">Shared by: @Model.OwnerEmail | Created: @Model.CreatedAt.ToString("g")</small>
+</div>

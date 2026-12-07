@@ -1,0 +1,12 @@
+﻿@model List<SecureVault_Deliverable1.Models.Snippet>
+@{
+    ViewData["Title"] = "Viewer Portal";
+}
+
+<h2>Available Shared Snippets (Read Only)</h2>
+<div class="list-group mt-3">
+    @foreach (var snippet in Model)
+    {
+        <partial name="_SnippetCardPartial" model="snippet" />
+    }
+</div>
