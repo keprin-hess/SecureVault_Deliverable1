@@ -9,5 +9,6 @@ namespace SecureVault_Deliverable1.Data
             : base(options)
         {
         }
+        public DbSet<SecureVault_Deliverable1.Models.Snippet> Snippets { get; set; }
     }
 }

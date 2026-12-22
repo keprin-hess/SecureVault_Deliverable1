@@ -3,10 +3,20 @@
     ViewData["Title"] = "Owner Dashboard";
 }
 
-<div class="alert alert-info">@Model.WelcomeMessage</div>
+<div class="alert alert-info mb-3">@Model.WelcomeMessage</div>
+
+@await Component.InvokeAsync("VaultStats")
+
+@if (ViewBag.LastCreatedTitle != null)
+{
+    <div class="alert alert-secondary py-2 mb-3">
+        Last created snippet in this session: <strong>@ViewBag.LastCreatedTitle</strong>
+    </div>
+}
+
 <div id="ajaxAlert" class="alert d-none"></div>
 
-<h2>Create New Secure Snippet (AJAX)</h2>
+<h2>Create New Secure Snippet</h2>
 <div class="card p-3 mb-4 shadow-sm">
     <div class="mb-3">
         <label class="form-label">Snippet Title</label>
@@ -25,16 +35,25 @@
         <label class="form-label">Code Content</label>
         <textarea id="txtCode" class="form-control" rows="4" placeholder="Paste code..."></textarea>
     </div>
-    <div class="mb-3">
-        <label class="form-label">Expiration Time</label>
-        <select id="ddlExpiry" class="form-select">
-            <option value="Burn on Read">Burn on Read</option>
-            <option value="1 Hour">1 Hour</option>
-            <option value="24 Hours">24 Hours</option>
-            <option value="7 Days">7 Days</option>
-        </select>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Expiration Time</label>
+            <select id="ddlExpiry" class="form-select">
+                <option value="Burn on Read">Burn on Read</option>
+                <option value="1 Hour">1 Hour</option>
+                <option value="24 Hours">24 Hours</option>
+                <option value="7 Days">7 Days</option>
+            </select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Visibility</label>
+            <select id="ddlVisibility" class="form-select">
+                <option value="true">Public (Visible on Viewer Portal)</option>
+                <option value="false">Private (Requires Share Token)</option>
+            </select>
+        </div>
     </div>
-    <button type="button" id="btnSaveSnippet" class="btn btn-success">Save via AJAX</button>
+    <button type="button" id="btnSaveSnippet" class="btn btn-success">Save</button>
 </div>
 
 <h3>My Saved Snippets</h3>
@@ -43,6 +62,7 @@
         <tr>
             <th>ID</th>
             <th>Title</th>
+            <th>Visibility</th>
             <th>Share Token</th>
             <th>Expiry</th>
             <th>Actions</th>
@@ -54,10 +74,29 @@
             <tr>
                 <td>@item.Id</td>
                 <td>@item.Title</td>
-                <td><code>@item.ShareToken</code></td>
+                <td>
+                    @if (item.IsPublic)
+                    {
+                        <span class="badge bg-success">Public</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Private</span>
+                    }
+                </td>
+                <td>
+                    @if (item.IsPublic)
+                    {
+                        <span class="text-muted">-</span>
+                    }
+                    else
+                    {
+                        <code>@item.ShareToken</code>
+                    }
+                </td>
                 <td>@item.ExpiryOption</td>
                 <td>
-                    <button type="button" class="btn btn-danger btn-sm btn-delete-ajax" data-id="@item.Id">Delete (AJAX)</button>
+                    <button type="button" class="btn btn-danger btn-sm btn-delete-ajax" data-id="@item.Id">Delete</button>
                 </td>
             </tr>
         }
@@ -66,6 +105,32 @@
 
 @section Scripts {
     <script>
-        console.log("Owner Dashboard Layout Section Loaded!");
+        $("#btnSaveSnippet").off("click").on("click", function() {
+            $.post("/Home/CreateSnippetAjax", {
+                title: $("#txtTitle").val(),
+                codeContent: $("#txtCode").val(),
+                expiryOption: $("#ddlExpiry").val(),
+                categoryId: $("#ddlCategory").val(),
+                isPublic: $("#ddlVisibility").val() === "true"
+            }, function(res) {
+                const alertBox = $("#ajaxAlert");
+                alertBox.removeClass("d-none alert-success alert-danger")
+                    .addClass(res.success ? "alert-success" : "alert-danger")
+                    .text(res.message);
+
+                if (res.success) {
+                    setTimeout(() => location.reload(), 1200);
+                }
+            });
+        });
+
+        $(".btn-delete-ajax").off("click").on("click", function() {
+            const id = $(this).data("id");
+            if (!confirm("Are you sure you want to delete this snippet?")) return;
+
+            $.post("/Home/DeleteSnippetAjax", { id: id }, function(res) {
+                if (res.success) location.reload();
+            });
+        });
     </script>
 }
