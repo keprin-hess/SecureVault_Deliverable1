@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="SecureVault.Tests/SecureVault.Tests.csproj" Id="6d22faab-e6ea-43a0-ba7b-768de2c5b6f8" />
   <Project Path="SecureVault_Deliverable1/SecureVault_Deliverable1.csproj" />
 </Solution>
