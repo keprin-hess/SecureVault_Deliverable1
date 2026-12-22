@@ -3,10 +3,25 @@
     ViewData["Title"] = "Viewer Portal";
 }
 
-<h2>Available Shared Snippets (Read Only)</h2>
-<div class="list-group mt-3">
-    @foreach (var snippet in Model)
-    {
-        <partial name="_SnippetCardPartial" model="snippet" />
-    }
+@if (TempData["AccessError"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @TempData["AccessError"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<h2>Available Shared Snippets</h2>
+<div class="mb-3 mt-3">
+    <input type="text" id="txtSearchSnippet" class="form-control" placeholder="Type to search snippets live via AJAX ($.get)..." />
 </div>
+
+<div id="snippetContainer" class="list-group mt-3">
+    <partial name="_SnippetListPartial" model="Model" />
+</div>
+
+@section Scripts {
+    <script>
+        console.log("Viewer Portal Layout Section Loaded!");
+    </script>
+}

@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Identity;
-namespace SecureVault_Deliverable1.Data;
-// Add profile data for application users by adding properties to the ApplicationUser class
-public class ApplicationUser : IdentityUser
+
+namespace SecureVault_Deliverable1.Data
 {
+    public class ApplicationUser : IdentityUser
+    {
+        public string FullName { get; set; }
+        public string AccountRole { get; set; }
+    }
 }

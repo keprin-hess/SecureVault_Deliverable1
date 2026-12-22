@@ -1,51 +1,50 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Data;
+using System.Threading.Tasks;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using SecureVault_Deliverable1.Models;
 
 namespace SecureVault_Deliverable1.Repositories
 {
     public class SnippetRepository : ISnippetRepository
     {
-        private static List<Snippet> _snippets = new List<Snippet>
-        {
-            new Snippet
-            {
-                Id = 1,
-                Title = "Sample C# Connection String",
-                CodeContent = "Server=localhost;Database=VaultDB;Trusted_Connection=True;",
-                ExpiryOption = "24 Hours",
-                OwnerEmail = "admin@pucit.edu.pk",
-                CreatedAt = DateTime.Now.AddHours(-2)
-            }
-        };
+        private readonly string _conn;
+        public SnippetRepository(IConfiguration config) => _conn = config.GetConnectionString("DefaultConnection");
 
-        private static int _nextId = 2;
-
-        public List<Snippet> GetAllSnippets()
+        public async Task<IEnumerable<Snippet>> GetAllAsync()
         {
-            return _snippets;
+            using IDbConnection db = new SqlConnection(_conn);
+            return await db.QueryAsync<Snippet>("SELECT * FROM Snippets ORDER BY CreatedAt DESC");
         }
 
-        public List<Snippet> GetSnippetsByOwner(string email)
+        public async Task<IEnumerable<Snippet>> GetByOwnerAsync(string email)
         {
-            return _snippets.Where(s => s.OwnerEmail == email).ToList();
+            using IDbConnection db = new SqlConnection(_conn);
+            return await db.QueryAsync<Snippet>("SELECT * FROM Snippets WHERE OwnerEmail = @Email ORDER BY CreatedAt DESC", new { Email = email });
         }
 
-        public void AddSnippet(Snippet snippet)
+        public async Task<Snippet> GetByIdAsync(int id)
         {
-            snippet.Id = _nextId++;
-            snippet.CreatedAt = DateTime.Now;
-            _snippets.Add(snippet);
+            using IDbConnection db = new SqlConnection(_conn);
+            return await db.QueryFirstOrDefaultAsync<Snippet>("SELECT * FROM Snippets WHERE Id = @Id", new { Id = id });
         }
 
-        public void DeleteSnippet(int id)
+        public async Task AddAsync(Snippet s)
         {
-            var item = _snippets.FirstOrDefault(s => s.Id == id);
-            if (item != null)
-            {
-                _snippets.Remove(item);
-            }
+            s.ShareToken = Guid.NewGuid().ToString("N").Substring(0, 10);
+            using IDbConnection db = new SqlConnection(_conn);
+            string sql = @"INSERT INTO Snippets (Title, CodeContent, ExpiryOption, CategoryId, OwnerEmail, ShareToken) 
+                           VALUES (@Title, @CodeContent, @ExpiryOption, @CategoryId, @OwnerEmail, @ShareToken)";
+            await db.ExecuteAsync(sql, s);
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            using IDbConnection db = new SqlConnection(_conn);
+            await db.ExecuteAsync("DELETE FROM Snippets WHERE Id = @Id", new { Id = id });
         }
     }
 }
